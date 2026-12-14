@@ -336,6 +336,7 @@ figcaption i{font:italic 400 18px/1.2 var(--serif);color:var(--bone);display:blo
         <label>Email<input id="f-email" name="email" type="email" autocomplete="email" required></label>
         <label class="full">Practice<select id="f-practice" name="practice"></select></label>
         <label class="full">Message<textarea id="f-msg" name="message"></textarea></label>
+        <label class="as-hp" aria-hidden="true">Leave this empty<input id="f-hp" tabindex="-1" autocomplete="off"></label>
         <button class="btn" type="submit">Send</button>
         <p class="sent" id="sent" hidden>Thank you. Your email app should now open with your message ready to send. If it doesn't, write to <a href="mailto:uptoncuration@gmail.com">uptoncuration@gmail.com</a>.</p>
       </form>
@@ -457,15 +458,34 @@ document.addEventListener('click', e => {
   const a = e.target.closest('[data-practice]');
   if (a) document.getElementById('f-practice').value = a.dataset.practice;
 });
-document.getElementById('form').addEventListener('submit', e => {
+document.getElementById('form').addEventListener('submit', async e => {
   e.preventDefault();
   const v = id => document.getElementById(id).value.trim();
   const sel = document.getElementById('f-practice');
   const practice = sel.value ? sel.options[sel.selectedIndex].text : 'Not sure yet';
-  const subject = `Website enquiry from ${v('f-name') || 'a visitor'}`;
-  const body = `Name: ${v('f-name')}\nEmail: ${v('f-email')}\nPractice: ${practice}\n\n${v('f-msg')}`;
-  location.href = `mailto:uptoncuration@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-  document.getElementById('sent').hidden = false;
+  const sent = document.getElementById('sent'), btn = e.target.querySelector('.btn');
+  if (document.getElementById('f-hp').value) { sent.hidden = false; return; }
+  if (!v('f-name')) { sent.textContent = 'Please share your name.'; sent.hidden = false; return; }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v('f-email'))) { sent.textContent = 'Please check your email address.'; sent.hidden = false; return; }
+  btn.disabled = true; btn.textContent = 'Sending...';
+  try {
+    const key = 'sb_publishable_aQbW8xiR5x8_1P3TQTccrw_iFTPPFwc';
+    const r = await fetch('https://qiolzqdjcktqhihozjfd.supabase.co/rest/v1/assessments', {
+      method: 'POST',
+      headers: { apikey: key, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+      body: JSON.stringify({ door: 'contact', name: v('f-name'), email: v('f-email'), answers: { 'Practice': practice, 'Message': v('f-msg') } })
+    });
+    if (!r.ok) throw new Error(r.status);
+    e.target.reset();
+    sent.textContent = 'Thank you. Your message is on its way, and Heather will be in touch personally.';
+  } catch (err) {
+    const subject = `Website enquiry from ${v('f-name') || 'a visitor'}`;
+    const body = `Name: ${v('f-name')}\nEmail: ${v('f-email')}\nPractice: ${practice}\n\n${v('f-msg')}`;
+    location.href = `mailto:uptoncuration@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    sent.innerHTML = 'Your email app should now open with your message ready to send. If it doesn\'t, write to <a href="mailto:uptoncuration@gmail.com">uptoncuration@gmail.com</a>.';
+  }
+  btn.disabled = false; btn.textContent = 'Send';
+  sent.hidden = false;
 });
 window.addEventListener('hashchange', route);
 route();
