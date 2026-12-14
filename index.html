@@ -240,6 +240,7 @@ figcaption i{font:italic 400 18px/1.2 var(--serif);color:var(--bone);display:blo
 @media(max-width:640px){.g-row{grid-template-columns:minmax(0,1fr)!important}form{grid-template-columns:minmax(0,1fr)}.edit-pics figure:last-child{margin-top:32px}.cabinet{grid-template-columns:minmax(0,1fr)}.founder figure .label{position:static;width:auto;margin-top:0}}
 @media(prefers-reduced-motion:reduce){.view{animation:none}.arch img{transition:none}html{scroll-behavior:auto}}
 </style>
+<link rel="stylesheet" href="assess.css">
 </head>
 <body>
 
@@ -438,7 +439,7 @@ menu.addEventListener('click', () => { const o = top.classList.toggle('open'); m
 const views = [...document.querySelectorAll('.view')];
 let current = 'home';
 function route() {
-  const h = location.hash.slice(1) || 'home';
+  const h = location.hash.slice(1).replace(/^assess-/, '') || 'home';
   const isP = P.some(p => p.k === h);
   const sub = !isP && h !== 'home' && document.getElementById(h);
   const host = sub && sub.closest('.practice');
@@ -470,5 +471,6 @@ window.addEventListener('hashchange', route);
 route();
 }
 </script>
+<script src="assess.js"></script>
 
 </body></html>
