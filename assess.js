@@ -3,7 +3,7 @@
    While PREVIEW is true the "Begin your assessment" buttons stay hidden until the easter egg is found:
    visit uptoncuration.com/#atelier (or click the signature in the founder note three times). #atelier-off hides them again. */
 {
-const PREVIEW = true;
+const PREVIEW = false;
 const SUPABASE_URL = 'https://qiolzqdjcktqhihozjfd.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_aQbW8xiR5x8_1P3TQTccrw_iFTPPFwc';
 const FLAG = 'uc-atelier';
